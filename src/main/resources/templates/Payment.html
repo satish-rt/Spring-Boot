@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Checkout | QuickBite</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <nav th:replace="~{Navigation::navbar()}"></nav>
+    <main class="auth-wrapper">
+        <section class="auth-card" style="max-width: 560px;">
+            <h1 style="margin-bottom: 8px;">Demo payment</h1>
+            <p style="color: var(--on-surface-variant); margin-bottom: 20px;">
+                Secure demo checkout for <span th:text="${name}">customer</span>. No real payment is processed and no card details are collected.
+            </p>
+            <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 20px;">
+                Order total: <span th:text="'₹' + ${#numbers.formatDecimal(total, 0, 2)}">₹0.00</span>
+            </div>
+            <p th:if="${paymentError}" th:text="${paymentError}" role="alert" style="color: var(--danger); margin-bottom: 16px;"></p>
+            <form th:action="@{/cart/payment}" method="post">
+                <fieldset style="border: 1px solid var(--outline); border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                    <legend style="font-weight: 700; padding: 0 8px;">Choose a test result</legend>
+                    <label style="display: flex; gap: 10px; align-items: center; padding: 8px 0;">
+                        <input type="radio" name="outcome" value="success" required>
+                        Approve demo payment
+                    </label>
+                    <label style="display: flex; gap: 10px; align-items: center; padding: 8px 0;">
+                        <input type="radio" name="outcome" value="failure" required>
+                        Simulate a declined payment
+                    </label>
+                </fieldset>
+                <button class="btn btn-primary" type="submit" style="width: 100%;">Continue</button>
+            </form>
+            <a th:href="@{/cart}" class="btn btn-outline" style="width: 100%; margin-top: 12px; justify-content: center;">Return to cart</a>
+        </section>
+    </main>
+</body>
+</html>

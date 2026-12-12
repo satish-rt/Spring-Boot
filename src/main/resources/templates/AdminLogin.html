@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | QuickBite</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <nav th:replace="~{Navigation::navbar()}"></nav>
+    <main class="auth-wrapper">
+        <section class="auth-card animate-up">
+            <header style="margin-bottom: 28px; text-align: center;">
+                <i class="fa-solid fa-shield-halved" style="font-size: 2rem; color: var(--primary);"></i>
+                <h1 style="margin: 12px 0 8px;">Admin Login</h1>
+                <p style="color: var(--on-surface-variant);">Access the management dashboard</p>
+            </header>
+            <form th:action="@{/adminLogin}" method="post">
+                <div style="margin-bottom: 18px;">
+                    <label for="admin-email">Email Address</label>
+                    <input id="admin-email" type="email" name="email" class="input-field" autocomplete="username" required>
+                </div>
+                <div style="margin-bottom: 18px;">
+                    <label for="admin-password">Password</label>
+                    <input id="admin-password" type="password" name="password" class="input-field" autocomplete="current-password" required>
+                </div>
+                <p th:if="${error}" th:text="${error}" role="alert" style="color: var(--primary); margin-bottom: 16px;"></p>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Enter Dashboard</button>
+            </form>
+            <p style="margin-top: 20px; text-align: center;">
+                <a th:href="@{/login}" style="color: var(--primary);">Choose another account type</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

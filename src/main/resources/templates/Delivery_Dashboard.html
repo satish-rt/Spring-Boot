@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Partner | QuickBite</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <nav th:replace="~{Navigation::navbar()}"></nav>
+    <main style="max-width: 1100px; margin: 110px auto 50px; padding: 24px;">
+        <header style="margin-bottom: 28px;">
+            <p style="color: var(--primary); font-weight: 700;">DELIVERY PARTNER PORTAL</p>
+            <h1 th:text="'Welcome, ' + ${driver.name}">Delivery partner</h1>
+            <p th:text="'Availability: ' + ${driver.status}">Status</p>
+        </header>
+        <section class="auth-card" style="margin-bottom: 24px;">
+            <h2 style="margin-bottom: 8px;">Go online</h2>
+            <p style="margin-bottom: 16px;">Share your current coordinates to become available for nearby orders. Use longitude and latitude; this demo does not track GPS automatically.</p>
+            <p th:if="${param.online}" style="color: var(--success);">You are online and ready for nearby deliveries.</p>
+            <p th:if="${param.locationError}" role="alert" style="color: var(--danger);">Enter valid longitude and latitude.</p>
+            <p th:if="${param.availabilityError}" role="alert" style="color: var(--danger);">Finish your active delivery before changing availability.</p>
+            <form th:action="@{/delivery/availability}" method="post" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <input class="input-field" type="number" step="any" min="-180" max="180" name="longitude" placeholder="Longitude" required style="max-width: 220px;">
+                <input class="input-field" type="number" step="any" min="-90" max="90" name="latitude" placeholder="Latitude" required style="max-width: 220px;">
+                <button class="btn btn-primary" type="submit">Go online</button>
+            </form>
+        </section>
+        <section class="auth-card">
+            <h2 style="margin-bottom: 20px;">Assigned deliveries</h2>
+            <p th:if="${claimError}" th:text="${claimError}" role="alert" style="color: var(--danger); margin-bottom: 12px;"></p>
+            <p th:if="${#lists.isEmpty(orders)}" style="color: var(--on-surface-variant);">No deliveries are assigned yet. Go online to receive nearby orders.</p>
+            <div th:each="order : ${orders}" style="padding: 18px 0; border-top: 1px solid var(--outline); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <strong th:text="${order.oName}">Dish</strong>
+                    <p th:text="'Order #' + ${order.oId} + ' · Qty ' + ${order.oQuantity}">Order details</p>
+                    <p th:text="'Status: ' + ${order.status}">Status</p>
+                </div>
+                <form th:if="${order.status.name() == 'PREPARING'}"
+                      th:action="@{/delivery/orders/{id}/status(id=${order.oId})}" method="post">
+                    <input type="hidden" name="status" value="OUT_FOR_DELIVERY">
+                    <button class="btn btn-primary" type="submit">Pick up &amp; start delivery</button>
+                </form>
+                <form th:if="${order.status.name() == 'OUT_FOR_DELIVERY'}"
+                      th:action="@{/delivery/orders/{id}/status(id=${order.oId})}" method="post">
+                    <input type="hidden" name="status" value="DELIVERED">
+                    <button class="btn btn-primary" type="submit">Mark delivered</button>
+                </form>
+            </div>
+        </section>
+        <section class="auth-card" style="margin-top: 24px;">
+            <h2 style="margin-bottom: 20px;">Available orders to claim</h2>
+            <p th:if="${#lists.isEmpty(availableOrders)}" style="color: var(--on-surface-variant);">No unassigned orders are waiting.</p>
+            <div th:each="order : ${availableOrders}" style="padding: 18px 0; border-top: 1px solid var(--outline); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <strong th:text="${order.oName}">Dish</strong>
+                    <p th:text="'Order #' + ${order.oId} + ' · Qty ' + ${order.oQuantity}">Order details</p>
+                </div>
+                <form th:action="@{/delivery/orders/{id}/claim(id=${order.oId})}" method="post">
+                    <button class="btn btn-primary" type="submit" th:disabled="${driver.status.name() != 'AVAILABLE'}">Claim delivery</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

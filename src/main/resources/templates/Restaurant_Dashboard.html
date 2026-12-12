@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Orders | QuickBite</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <nav th:replace="~{Navigation::navbar()}"></nav>
+    <main style="max-width: 1100px; margin: 110px auto 50px; padding: 24px;">
+        <header style="margin-bottom: 28px;">
+            <p style="color: var(--primary); font-weight: 700;">RESTAURANT PORTAL</p>
+            <h1 th:text="${restaurant.name}">Restaurant</h1>
+            <p th:text="${restaurant.address}">Address</p>
+        </header>
+        <section class="auth-card">
+            <h2 style="margin-bottom: 20px;">Incoming orders</h2>
+            <p th:if="${#lists.isEmpty(orders)}" style="color: var(--on-surface-variant);">No orders assigned to this restaurant yet.</p>
+            <div th:each="order : ${orders}" style="padding: 18px 0; border-top: 1px solid var(--outline); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <strong th:text="${order.oName}">Dish</strong>
+                    <p th:text="'Order #' + ${order.oId} + ' · Qty ' + ${order.oQuantity}">Order details</p>
+                    <p th:text="'Status: ' + ${order.status}">Status</p>
+                </div>
+                <form th:if="${order.status.name() == 'PLACED' || order.status.name() == 'CONFIRMED'}"
+                      th:action="@{/restaurant/orders/{id}/status(id=${order.oId})}" method="post">
+                    <input type="hidden" name="status" value="PREPARING">
+                    <button class="btn btn-primary" type="submit">Start preparing</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
